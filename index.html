@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário de Contas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Calendário de Contas</h1>
+            <p class="subtitle">Gerencie suas dívidas e despesas mensais</p>
+        </header>
+
+        <!-- Resumo do Mês -->
+        <section class="summary-cards">
+            <div class="card total-month">
+                <span class="card-label">Total do Mês</span>
+                <span class="card-value" id="totalMonth">R$ 0,00</span>
+            </div>
+            <div class="card fixed-expenses">
+                <span class="card-label">Gastos Fixos</span>
+                <span class="card-value" id="fixedExpenses">R$ 0,00</span>
+            </div>
+            <div class="card pending">
+                <span class="card-label">A Pagar</span>
+                <span class="card-value" id="pendingAmount">R$ 0,00</span>
+            </div>
+            <div class="card paid">
+                <span class="card-label">Pago</span>
+                <span class="card-value" id="paidAmount">R$ 0,00</span>
+            </div>
+        </section>
+
+        <main class="main-content">
+            <!-- Calendário -->
+            <section class="calendar-section">
+                <div class="calendar-header">
+                    <button id="prevMonth" class="nav-btn">◀</button>
+                    <h2 id="currentMonth">Janeiro 2025</h2>
+                    <button id="nextMonth" class="nav-btn">▶</button>
+                </div>
+                <div class="calendar-grid">
+                    <div class="weekday">Dom</div>
+                    <div class="weekday">Seg</div>
+                    <div class="weekday">Ter</div>
+                    <div class="weekday">Qua</div>
+                    <div class="weekday">Qui</div>
+                    <div class="weekday">Sex</div>
+                    <div class="weekday">Sáb</div>
+                    <div id="calendarDays" class="calendar-days"></div>
+                </div>
+            </section>
+
+            <!-- Lista de Contas -->
+            <section class="bills-section">
+                <div class="bills-header">
+                    <h2>Contas do Mês</h2>
+                    <button id="addBillBtn" class="btn-primary">+ Nova Conta</button>
+                </div>
+                <div class="filter-bar">
+                    <select id="filterCategory">
+                        <option value="">Todas as categorias</option>
+                        <option value="moradia">🏠 Moradia</option>
+                        <option value="alimentacao">🍔 Alimentação</option>
+                        <option value="transporte">🚗 Transporte</option>
+                        <option value="saude">💊 Saúde</option>
+                        <option value="educacao">📚 Educação</option>
+                        <option value="lazer">🎮 Lazer</option>
+                        <option value="servicos">📱 Serviços</option>
+                        <option value="outros">📦 Outros</option>
+                    </select>
+                    <select id="filterStatus">
+                        <option value="">Todos os status</option>
+                        <option value="pending">A pagar</option>
+                        <option value="paid">Pago</option>
+                    </select>
+                </div>
+                <div id="billsList" class="bills-list">
+                    <!-- Lista de contas será renderizada aqui -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Legenda de Categorias -->
+        <section class="legend">
+            <h3>Categorias</h3>
+            <div class="legend-items">
+                <span class="legend-item category-moradia">🏠 Moradia</span>
+                <span class="legend-item category-alimentacao">🍔 Alimentação</span>
+                <span class="legend-item category-transporte">🚗 Transporte</span>
+                <span class="legend-item category-saude">💊 Saúde</span>
+                <span class="legend-item category-educacao">📚 Educação</span>
+                <span class="legend-item category-lazer">🎮 Lazer</span>
+                <span class="legend-item category-servicos">📱 Serviços</span>
+                <span class="legend-item category-outros">📦 Outros</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para Adicionar/Editar Conta -->
+    <div id="billModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nova Conta</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="billForm">
+                <input type="hidden" id="billId">
+
+                <div class="form-group">
+                    <label for="billName">Nome da Conta *</label>
+                    <input type="text" id="billName" required placeholder="Ex: Aluguel, Luz, Internet...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="billValue">Valor (R$) *</label>
+                        <input type="number" id="billValue" required min="0.01" step="0.01" placeholder="0,00">
+                    </div>
+                    <div class="form-group">
+                        <label for="billDueDay">Dia de Vencimento *</label>
+                        <input type="number" id="billDueDay" required min="1" max="31" placeholder="1-31">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="billCategory">Categoria *</label>
+                    <select id="billCategory" required>
+                        <option value="">Selecione...</option>
+                        <option value="moradia">🏠 Moradia</option>
+                        <option value="alimentacao">🍔 Alimentação</option>
+                        <option value="transporte">🚗 Transporte</option>
+                        <option value="saude">💊 Saúde</option>
+                        <option value="educacao">📚 Educação</option>
+                        <option value="lazer">🎮 Lazer</option>
+                        <option value="servicos">📱 Serviços</option>
+                        <option value="outros">📦 Outros</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="billRecurrence">Recorrência *</label>
+                    <select id="billRecurrence" required>
+                        <option value="">Selecione...</option>
+                        <option value="once">Pagamento único</option>
+                        <option value="monthly">Mensal (fixa)</option>
+                        <option value="installment">Parcelada</option>
+                    </select>
+                </div>
+
+                <div class="form-group installment-fields" style="display: none;">
+                    <label for="billInstallments">Número de Parcelas</label>
+                    <input type="number" id="billInstallments" min="2" max="120" placeholder="Ex: 12">
+                </div>
+
+                <div class="form-group installment-fields" style="display: none;">
+                    <label for="billStartMonth">Mês de Início</label>
+                    <input type="month" id="billStartMonth">
+                </div>
+
+                <div class="form-group">
+                    <label for="billNotes">Observações</label>
+                    <textarea id="billNotes" rows="2" placeholder="Anotações opcionais..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="billNotify" checked>
+                        Ativar lembretes (3 dias antes e no dia)
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelBtn">Cancelar</button>
+                    <button type="submit" class="btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes da Conta -->
+    <div id="billDetailsModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 id="detailsTitle">Detalhes da Conta</h2>
+                <button class="close-btn" id="closeDetailsModal">&times;</button>
+            </div>
+            <div id="billDetails" class="bill-details">
+                <!-- Detalhes serão renderizados aqui -->
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-danger" id="deleteBillBtn">Excluir</button>
+                <button type="button" class="btn-secondary" id="editBillBtn">Editar</button>
+                <button type="button" class="btn-success" id="togglePaidBtn">Marcar como Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast para Notificações -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
